@@ -1,5 +1,5 @@
 /* =========================================================================
-   장부뚝딱 — 내보내기 (CSV / 세무용 XLSX 3시트)
+   프롬프타 택스 — 내보내기 (CSV / 세무용 XLSX 3시트)
    XLSX는 xlsx-js-style 로 서식(굵은 머리글·테두리·천 단위 서식·열 너비)까지
    적용해 사장님이 바로 세무사에게 넘길 수 있는 형태로 만듭니다.
    ========================================================================= */
@@ -234,10 +234,10 @@
     X.utils.book_append_sheet(wb, ws3, "월별 지출 요약");
 
     wb.Props = {
-      Title: "장부뚝딱 통합 거래내역",
+      Title: "프롬프타 택스 통합 거래내역",
       Subject: "카드·은행 내역 세무 정리",
-      Author: "장부뚝딱 LedgerSnap",
-      Company: "장부뚝딱",
+      Author: "프롬프타 택스 PROMPTA TAX",
+      Company: "프롬프타 택스",
       CreatedDate: new Date()
     };
     return wb;
@@ -252,7 +252,7 @@
     var wb = buildWorkbook(txs, meta);
     var out = window.XLSX_WRITE.write(wb, { bookType: "xlsx", type: "array" });
     var blob = new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    triggerDownload(blob, "장부뚝딱_통합내역_" + todayStamp() + ".xlsx");
+    triggerDownload(blob, "프롬프타택스_통합내역_" + todayStamp() + ".xlsx");
   }
 
   function toCSV(txs, meta) {
@@ -275,7 +275,7 @@
 
   function downloadCSV(txs, meta) {
     var blob = new Blob([toCSV(txs, meta)], { type: "text/csv;charset=utf-8" });
-    triggerDownload(blob, "장부뚝딱_내역_" + todayStamp() + ".csv");
+    triggerDownload(blob, "프롬프타택스_내역_" + todayStamp() + ".csv");
   }
 
   function triggerDownload(blob, filename) {
