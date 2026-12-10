@@ -960,8 +960,10 @@
     var info = $("#bizInfo");
     if (parts.length) {
       info.textContent = parts.join(" · ");
+      info.hidden = false;
     } else {
-      info.textContent = "장부뚝딱 · 문의 " + (CFG.contactEmail || "");
+      info.textContent = "";
+      info.hidden = true;
     }
 
     /* 가격 섹션 */
