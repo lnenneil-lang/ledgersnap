@@ -961,7 +961,7 @@
     if (parts.length) {
       info.textContent = parts.join(" · ");
     } else {
-      info.textContent = "장부뚝딱 · 문의 " + (CFG.contactEmail || "") + " · 전자상거래법에 따른 사업자 정보는 배포 전에 config.js에 입력합니다.";
+      info.textContent = "장부뚝딱 · 문의 " + (CFG.contactEmail || "");
     }
 
     /* 가격 섹션 */
