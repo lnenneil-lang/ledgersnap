@@ -6,19 +6,21 @@
 (function () {
   "use strict";
 
+  /* 색은 보라·형광 계열을 쓰지 않고, 신뢰감 있는 세무·핀테크 톤(오커·스틸·에메랄드·그레이)만
+     씁니다. 차트에서 카테고리를 구분하는 용도이며, 브랜드 포인트는 에메랄드 하나입니다. */
   var CATEGORIES = [
-    { id: "food",      name: "식비/카페",   color: "#F59E0B", expense: "판단필요", note: "사업 관련 식대는 한도·증빙 확인" },
-    { id: "transport", name: "교통/주유",   color: "#0EA5E9", expense: "사업경비", note: "업무 이동·차량 유지비" },
-    { id: "tech",      name: "통신/구독",   color: "#6366F1", expense: "사업경비", note: "통신비·AI/SaaS 구독" },
-    { id: "office",    name: "사무/비품",   color: "#14B8A6", expense: "사업경비", note: "사무용품·장비" },
-    { id: "client",    name: "접대/모임",   color: "#EC4899", expense: "판단필요", note: "접대비 한도·적격증빙 확인" },
-    { id: "utility",   name: "공과금/세금", color: "#64748B", expense: "판단필요", note: "월세·세금·보험은 항목별 판단" },
-    { id: "shopping",  name: "쇼핑/생활",   color: "#8B5CF6", expense: "개인",     note: "개인 사용 성격" },
-    { id: "health",    name: "의료/건강",   color: "#EF4444", expense: "개인",     note: "개인 사용 성격" },
-    { id: "edu",       name: "교육/도서",   color: "#0284C7", expense: "판단필요", note: "업무 관련 교육만 경비 인정" },
-    { id: "cash",      name: "이체/현금",   color: "#94A3B8", expense: "제외",     note: "자산 이동 — 손익 계산에서 제외" },
-    { id: "income",    name: "수입/입금",   color: "#10B981", expense: "제외",     note: "입금 거래 — 지출 집계에서 제외" },
-    { id: "etc",       name: "기타",        color: "#CBD5E1", expense: "판단필요", note: "키워드 미일치 — 직접 확인" }
+    { id: "food",      name: "식비/카페",   color: "#B4741F", expense: "판단필요", note: "사업 관련 식대는 한도·증빙 확인" },
+    { id: "transport", name: "교통/주유",   color: "#2E6DA4", expense: "사업경비", note: "업무 이동·차량 유지비" },
+    { id: "tech",      name: "통신/구독",   color: "#4C5D73", expense: "사업경비", note: "통신비·AI/SaaS 구독" },
+    { id: "office",    name: "사무/비품",   color: "#0B7A57", expense: "사업경비", note: "사무용품·장비" },
+    { id: "client",    name: "접대/모임",   color: "#96455B", expense: "판단필요", note: "접대비 한도·적격증빙 확인" },
+    { id: "utility",   name: "공과금/세금", color: "#7A8798", expense: "판단필요", note: "월세·세금·보험은 항목별 판단" },
+    { id: "shopping",  name: "쇼핑/생활",   color: "#A65B2E", expense: "개인",     note: "개인 사용 성격" },
+    { id: "health",    name: "의료/건강",   color: "#A63D3D", expense: "개인",     note: "개인 사용 성격" },
+    { id: "edu",       name: "교육/도서",   color: "#2F7D8C", expense: "판단필요", note: "업무 관련 교육만 경비 인정" },
+    { id: "cash",      name: "이체/현금",   color: "#9AA7B6", expense: "제외",     note: "자산 이동 — 손익 계산에서 제외" },
+    { id: "income",    name: "수입/입금",   color: "#0F8A63", expense: "제외",     note: "입금 거래 — 지출 집계에서 제외" },
+    { id: "etc",       name: "기타",        color: "#B3BECB", expense: "판단필요", note: "키워드 미일치 — 직접 확인" }
   ];
 
   var CAT = {};

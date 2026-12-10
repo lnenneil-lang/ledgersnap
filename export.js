@@ -146,6 +146,7 @@
     txs.forEach(function (t) {
       var note = [];
       if (t.duplicate) note.push("중복 의심");
+      if (t.userMemo) note.push(t.userMemo);
       if (t.memo) note.push(t.memo);
       if (t.source) note.push(t.source);
       aoa1.push([
@@ -261,6 +262,7 @@
     txs.forEach(function (t) {
       var note = [];
       if (t.duplicate) note.push("중복 의심");
+      if (t.userMemo) note.push(t.userMemo);
       if (t.memo) note.push(t.memo);
       var cells = [t.date, t.time, t.provider, t.merchant, cat(t.category), t.expense, Math.round(t.amount), t.direction, t.installment, t.approval, note.join(" ")];
       lines.push(cells.map(function (v) {
