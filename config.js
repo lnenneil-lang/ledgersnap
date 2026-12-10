@@ -30,7 +30,7 @@ window.LS_CONFIG = {
   paymentProvider: "래피드", // "Polar.sh" 등 표시용. 비워도 됩니다.
 
   /* ---- 고객 문의 ------------------------------------------------------- */
-  contactEmail: "help@ledgersnap.kr",
+  contactEmail: "hello@prompta.co.kr",
 
   /* ---- 무료 체험 한도 -------------------------------------------------- */
   freeLimit: 25,
@@ -65,7 +65,7 @@ window.LS_CONFIG = {
     mailOrderNo: "",
     address: "",
     phone: "",
-    email: "help@ledgersnap.kr"
+    email: "hello@prompta.co.kr"
   },
 
   /* ---- 링크 ------------------------------------------------------------ */
