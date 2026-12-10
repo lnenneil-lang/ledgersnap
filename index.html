@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장부뚝딱 — 카드·은행 내역을 3분 만에 세무용 엑셀로</title>
+<meta name="description" content="신한·삼성·현대·국민·카카오뱅크 등 카드·은행 내역서를 한 번에 올리면 가맹점 자동 분류, 경비 판단, 중복 확인까지 끝난 세무용 엑셀 3시트로 정리됩니다. 파일은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.">
+<meta property="og:title" content="장부뚝딱 — 카드·은행 내역 → 세무용 엑셀">
+<meta property="og:description" content="제각각인 카드·은행 내역서를 자동 분류해 연말정산·부가세용 엑셀로. 100% 브라우저 로컬 처리.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0C2340">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#app">본문으로 바로가기</a>
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v2.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12.1l2.2 2.2 4.3-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 13.5h7M8.5 17h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m0 0l-5.5-5.5M18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l4.2-4.2M12 15l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M9.5 9.5v10M3.5 14.5h17" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2c0-.7.6-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.8 12.1c0 .8.7 1.4 1.5 1.4h6.4c.8 0 1.5-.6 1.5-1.4L17.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="장부뚝딱 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="6" fill="#0C2340"/><path d="M8 9.5h10M8 13h6.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/><path d="M8 18.4l2.4 2.2L17 14.6" stroke="#2ED3A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </span>
+      <span class="brand-text">장부뚝딱<em>LedgerSnap</em></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#features">기능</a>
+      <a href="#how">작동 방식</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <div class="header-actions">
+      <span class="privacy-chip" id="headerLicense"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>100% 로컬 처리</span>
+      <button class="btn btn-primary btn-sm" type="button" data-scroll="#app">무료로 시작</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <p class="hero-eyebrow"><span class="dot"></span>2026 연말정산 · 부가세 시즌 대비</p>
+      <h1>카드·은행 내역,<br><span class="grad">3분 만에 세무용 엑셀</span>로.</h1>
+      <p class="hero-lead">
+        신한·삼성·현대·국민·카카오뱅크… 제각각인 내역서를 한 번에 올리면
+        가맹점 자동 분류, 경비 판단, 중복 확인까지 끝납니다.
+        파일은 서버로 전송되지 않고 <strong>내 브라우저 안에서만</strong> 처리됩니다.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" type="button" data-scroll="#app">
+          무료로 정리해 보기
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+        <a class="btn btn-ghost btn-lg" href="samples/신한카드_이용내역_2026-11.csv" download>
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          샘플 내역서 받기
+        </a>
+      </div>
+      <ul class="hero-proof">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>파일 전송 0건</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>20개 금융사 자동 인식</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>무료 25건 · Pro 4,900원</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 지원 금융사 ================= -->
+  <section class="providers" aria-label="지원 금융사">
+    <div class="container providers-inner">
+      <span class="providers-label">이런 내역서를 읽습니다</span>
+      <ul class="provider-list">
+        <li>신한카드</li><li>삼성카드</li><li>현대카드</li><li>KB국민카드</li><li>하나카드</li>
+        <li>롯데카드</li><li>우리카드</li><li>NH농협카드</li><li>카카오뱅크</li><li>토스뱅크</li>
+        <li>케이뱅크</li><li>국민은행</li><li>신한은행</li><li>하나은행</li><li>우리은행</li>
+        <li>기업은행</li><li>카카오페이</li><li>네이버페이</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= APP ================= -->
+  <section class="app-section" id="app">
+    <div class="container">
+      <div class="app-shell">
+        <div class="app-head">
+          <div>
+            <h2>내역 정리 작업대</h2>
+            <p class="app-sub">파일을 올리면 자동으로 분류하고, 확인한 뒤 엑셀로 내려받습니다.</p>
+          </div>
+          <div class="app-head-actions">
+            <span class="status-pill" id="licensePill" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+              <span id="licensePillText">Pro 사용 중</span>
+            </span>
+            <button class="btn btn-line btn-sm" type="button" id="btnAddMore" hidden>+ 내역서 추가</button>
+            <button class="btn btn-quiet btn-sm" type="button" id="btnPasteToggle2" hidden>텍스트 붙여넣기</button>
+            <button class="btn btn-quiet btn-sm" type="button" id="btnReset" hidden>전체 지우기</button>
+          </div>
+        </div>
+
+        <ol class="stepper" id="stepper" aria-label="진행 단계">
+          <li class="is-active" data-step="1"><span class="num">1</span><span class="txt">내역 올리기</span></li>
+          <li data-step="2"><span class="num">2</span><span class="txt">검토·수정</span></li>
+          <li data-step="3"><span class="num">3</span><span class="txt">엑셀 내보내기</span></li>
+        </ol>
+
+        <div class="paste-panel" id="pastePanel" hidden>
+          <label class="paste-label" for="pasteText">내역 표를 그대로 붙여넣으세요 <span>엑셀에서 복사한 탭 구분 표도 인식합니다.</span></label>
+          <textarea id="pasteText" rows="6" spellcheck="false" placeholder="날짜&#9;가맹점&#9;금액&#10;2026-11-03&#9;스타벅스 군포점&#9;5600&#10;2026-11-04&#9;쿠팡&#9;32900"></textarea>
+          <div class="paste-actions">
+            <button class="btn btn-primary" type="button" id="btnParsePaste">표 분석하기</button>
+            <button class="btn btn-quiet" type="button" id="btnPasteCancel">닫기</button>
+          </div>
+        </div>
+
+        <!-- ---- 업로드 ---- -->
+        <div id="uploadPanel">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="내역서 파일 선택 또는 끌어다 놓기">
+            <div class="dz-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></div>
+            <h3>내역서 파일을 끌어다 놓으세요</h3>
+            <p class="dz-sub">CSV · XLSX · XLS · TXT · 텍스트형 PDF &nbsp;|&nbsp; 여러 개를 한꺼번에 올려도 됩니다</p>
+            <div class="dz-actions">
+              <button class="btn btn-primary" type="button" id="btnPick">파일 선택</button>
+              <button class="btn btn-line" type="button" id="btnPasteToggle">텍스트 붙여넣기</button>
+              <button class="btn btn-line" type="button" id="btnSample">
+                <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>
+                샘플로 체험
+              </button>
+            </div>
+            <p class="dz-hint">EUC-KR(CP949)로 저장된 카드사 CSV도 자동으로 판별합니다.</p>
+            <input type="file" id="fileInput" multiple accept=".csv,.xlsx,.xls,.txt,.pdf" hidden>
+          </div>
+
+          <div class="privacy-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <div>
+              <strong>업로드한 파일은 이 브라우저의 메모리에서만 처리됩니다.</strong>
+              <span>서버 전송·저장·수집이 없습니다. 탭을 닫으면 올린 내역은 즉시 사라집니다.</span>
+            </div>
+          </div>
+
+          <div class="sample-links">
+            <span>샘플로 먼저 확인해 보세요</span>
+            <a href="samples/신한카드_이용내역_2026-11.csv" download>신한카드 CSV (EUC-KR)</a>
+            <span class="sep">·</span>
+            <a href="samples/카카오뱅크_거래내역_2026-12.xlsx" download>카카오뱅크 XLSX</a>
+          </div>
+        </div>
+
+        <!-- ---- 결과 ---- -->
+        <div id="workspace" hidden>
+          <div class="files-panel" id="fileList"></div>
+
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="dash-grid">
+            <div class="card chart-card">
+              <div class="card-head">
+                <h3>카테고리별 지출</h3>
+                <span class="card-sub" id="catTotal"></span>
+              </div>
+              <div class="cat-chart" id="catChart"></div>
+            </div>
+            <div class="dash-side">
+              <div class="card">
+                <div class="card-head">
+                  <h3>경비 판단</h3>
+                  <span class="card-sub">참고용</span>
+                </div>
+                <div class="expense-summary" id="expenseBars"></div>
+                <p class="card-foot">사업경비 표시는 자동 추정입니다. 최종 판단은 세무사와 확인하세요.</p>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <h3>월별 지출</h3>
+                  <span class="card-sub">합계</span>
+                </div>
+                <ul class="month-list" id="monthList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="toolbar">
+              <div class="toolbar-left">
+                <div class="field-search">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input type="search" id="searchInput" placeholder="가맹점 검색" aria-label="가맹점 검색">
+                </div>
+                <select id="monthFilter" aria-label="월 필터"></select>
+                <select id="categoryFilter" aria-label="카테고리 필터"></select>
+                <select id="sortSelect" aria-label="정렬">
+                  <option value="date_desc">최신순</option>
+                  <option value="date_asc">오래된순</option>
+                  <option value="amount_desc">금액 높은순</option>
+                  <option value="merchant">가맹점 이름순</option>
+                </select>
+                <label class="switch" for="dupToggle">
+                  <input type="checkbox" id="dupToggle">
+                  <span>중복 의심만</span>
+                </label>
+              </div>
+              <div class="toolbar-right">
+                <button class="btn btn-line btn-sm" type="button" id="btnCsv">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>CSV
+                </button>
+                <button class="btn btn-primary btn-sm" type="button" id="btnXlsx">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>통합 엑셀 (.xlsx)
+                  <svg class="icon icon-lock" aria-hidden="true" id="xlsxLock"><use href="#i-lock"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="paywall" id="paywall" hidden>
+              <div class="paywall-text">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                <div>
+                  <strong id="paywallTitle">무료 체험은 25건까지입니다</strong>
+                  <span id="paywallDesc">전체 건수를 내보내려면 Pro 패스(4,900원)를 등록하세요.</span>
+                </div>
+              </div>
+              <button class="btn btn-dark btn-sm" type="button" id="btnUnlock">Pro 잠금 해제</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tx-table" id="txTable">
+                <thead>
+                  <tr>
+                    <th class="c-date">날짜</th>
+                    <th class="c-prov">금융사</th>
+                    <th class="c-merchant">가맹점</th>
+                    <th class="c-amount">금액</th>
+                    <th class="c-cat">카테고리</th>
+                    <th class="c-exp">경비구분</th>
+                    <th class="c-note">확인</th>
+                  </tr>
+                </thead>
+                <tbody id="txBody"></tbody>
+              </table>
+              <div class="table-empty" id="tableEmpty" hidden>조건에 맞는 거래가 없습니다.</div>
+            </div>
+
+            <div class="table-foot">
+              <span id="resultCount">0건</span>
+              <div class="pager" id="pager"></div>
+            </div>
+          </div>
+
+          <div class="app-foot-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span>내보낸 파일은 이 기기에만 저장됩니다. 장부뚝딱은 거래 내용을 보관하는 서버를 운영하지 않습니다.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">기능</p>
+        <h2>세무 정리에 필요한 것만, 제대로</h2>
+        <p class="section-lead">내역서마다 다른 양식과 인코딩을 맞추느라 쓰던 시간을 없앴습니다.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></div>
+          <h3>인코딩 자동 판별</h3>
+          <p>UTF-8은 물론, 카드사에서 흔한 <strong>EUC-KR(CP949)</strong> CSV도 글자 깨짐 없이 읽습니다. 엑셀·탭 구분 텍스트도 그대로 인식합니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg></div>
+          <h3>금융사 자동 인식 + 열 매핑</h3>
+          <p>20개 카드·은행의 머리글 패턴을 인식합니다. 낯선 양식은 드롭다운으로 열을 직접 지정하면 즉시 다시 읽습니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></div>
+          <h3>가맹점 자동 분류 300+ 키워드</h3>
+          <p>식비·카페, 교통·주유, 통신·구독, 접대, 공과금… 사업경비 가능 여부까지 태그하고, 표에서 바로 고칠 수 있습니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></div>
+          <h3>세무용 엑셀 3시트</h3>
+          <p>통합 거래내역 · 카테고리별 집계 · 월별 지출 요약. 천 단위 서식과 필터까지 적용된 상태로 바로 저장됩니다.</p>
+        </article>
+      </div>
+
+      <div class="privacy-banner">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        <div>
+          <h3>파일은 밖으로 나가지 않습니다</h3>
+          <p>장부뚝딱은 서버에 파일을 올리지 않습니다. 모든 파싱·분류·엑셀 생성이 이 브라우저 안에서 끝나기 때문에, 카드번호와 계좌 내역이 외부로 전송되지 않습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section class="section section-alt" id="how">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">작동 방식</p>
+        <h2>올리고, 확인하고, 내려받으면 끝</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <h3>내역서 올리기</h3>
+          <p>카드사·은행 앱에서 받은 CSV·엑셀·PDF를 끌어다 놓습니다. 여러 개를 동시에 올려도 한 장부로 합쳐집니다.</p>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <h3>자동 분류 검토</h3>
+          <p>카테고리와 경비구분이 자동으로 채워집니다. 이상한 건만 표에서 바꾸면 합계가 바로 다시 계산됩니다.</p>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <h3>엑셀로 내보내기</h3>
+          <p>통합 거래내역·카테고리 집계·월별 요약 3시트로 저장합니다. 세무사에게 그대로 전달할 수 있습니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">요금</p>
+        <h2>한 번 결제하고 계속 쓰세요</h2>
+        <p class="section-lead">구독이 아닙니다. 올해 연말정산, 내년 부가세 때도 같은 라이선스로 씁니다.</p>
+      </div>
+      <div class="pricing-grid">
+        <article class="price-card">
+          <h3>무료 체험</h3>
+          <p class="price"><span class="amount">0</span><span class="unit">원</span></p>
+          <p class="price-note">가입 없이 바로 사용</p>
+          <ul class="price-list">
+            <li>최대 25건까지 미리보기</li>
+            <li>25건까지 CSV 내보내기</li>
+            <li>카드·은행 내역 자동 분류</li>
+            <li>중복 거래 확인</li>
+          </ul>
+          <button class="btn btn-line btn-block" type="button" data-scroll="#app">무료로 시작</button>
+        </article>
+        <article class="price-card price-card-pro">
+          <span class="price-badge">추천</span>
+          <h3>Pro 패스</h3>
+          <p class="price"><span class="amount">4,900</span><span class="unit">원</span></p>
+          <p class="price-note">1회 결제 · 평생 사용 · 1인 1라이선스</p>
+          <ul class="price-list">
+            <li><strong>건수 제한 없이</strong> 전체 내보내기</li>
+            <li>세무용 엑셀 3시트 (서식 포함)</li>
+            <li>여러 파일 합산 · 월별 요약</li>
+            <li>이후 업데이트 포함</li>
+          </ul>
+          <button class="btn btn-primary btn-block" type="button" id="btnPricingBuy">Pro 패스 구매</button>
+        </article>
+      </div>
+      <p class="pricing-foot">부가세 포함 금액입니다. 결제 후 라이선스 키를 받아 입력하면 즉시 잠금이 풀립니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section section-alt" id="faq">
+    <div class="container container-narrow">
+      <div class="section-head">
+        <p class="eyebrow">자주 묻는 질문</p>
+        <h2>결제 전에 확인하세요</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>파일이 정말 서버로 전송되지 않나요?</summary>
+          <p>네. 장부뚝딱은 파일을 읽고 분류하고 엑셀을 만드는 모든 과정을 브라우저 안에서 처리합니다. 앱에는 파일을 전송하는 코드가 없으며, 거래 내역을 보관하는 서버도 운영하지 않습니다. 인터넷을 끊고도 사용할 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>어떤 금융사 내역서를 지원하나요?</summary>
+          <p>신한·삼성·현대·KB국민·하나·롯데·우리·NH농협·비씨카드와 카카오뱅크·토스뱅크·케이뱅크·국민은행·신한은행·하나은행·우리은행·농협은행·기업은행·카카오페이·네이버페이 내역을 인식합니다. 목록에 없어도 열 이름이 비슷하면 자동으로 읽고, 아니면 열 매핑에서 직접 지정할 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>무료로 어디까지 쓸 수 있나요?</summary>
+          <p>모든 기능을 그대로 써 보실 수 있습니다. 다만 미리보기와 내보내기는 최대 25건까지이고, 25건이 넘는 전체 내보내기는 Pro 패스가 필요합니다. 실제 내역서로 분류 결과를 충분히 확인한 뒤 결제하세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>결제하면 라이선스는 어떻게 받나요?</summary>
+          <p>결제 완료 화면과 메일로 라이선스 키를 보내드립니다. 앱의 ‘Pro 잠금 해제’ 창에 키를 입력하면 그 브라우저에서 잠금이 풀립니다. 키는 브라우저에 저장되며, 다른 기기에서 쓰려면 같은 키를 다시 입력하면 됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>환불이 되나요?</summary>
+          <p>결제 후 7일 안에, 엑셀 파일을 아직 내려받지 않은 경우 전액 환불해 드립니다. 디지털 파일을 내려받은 뒤에는 복제가 가능해 환불이 제한됩니다. 자세한 기준은 <button class="link-btn" type="button" data-legal="refund">환불규정</button>을 확인해 주세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>스캔한 PDF(이미지)도 읽나요?</summary>
+          <p>텍스트로 된 PDF만 읽습니다. 종이 영수증을 스캔한 이미지 PDF는 글자가 없어 인식할 수 없습니다. 그런 경우 카드사·은행 앱에서 CSV나 엑셀 내역을 받아 올려 주세요.</p>
+        </details>
+        <details class="faq-item">
+          <summary>이 결과를 세무 신고에 그대로 써도 되나요?</summary>
+          <p>분류와 경비 표시는 정리를 돕기 위한 참고값입니다. 실제 경비 인정 여부는 업종·증빙·한도에 따라 달라지므로, 신고 전 세무사나 국세청 기준을 확인하세요. 장부뚝딱은 세무 대리나 신고를 제공하지 않습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container cta-inner">
+      <div>
+        <h2>올해 카드값, 정리하고 넘어가세요</h2>
+        <p>파일 올리는 데 10초, 분류 확인에 3분이면 끝납니다.</p>
+      </div>
+      <button class="btn btn-primary btn-lg" type="button" data-scroll="#app">
+        무료로 정리해 보기
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 26 26"><rect x="3" y="3" width="20" height="20" rx="6" fill="#0C2340"/><path d="M8 9.5h10M8 13h6.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/><path d="M8 18.4l2.4 2.2L17 14.6" stroke="#2ED3A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </span>
+      <div>
+        <strong>장부뚝딱</strong>
+        <p>카드·은행 내역을 세무용 엑셀로. 모든 처리는 브라우저 안에서.</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>제품</h4>
+        <a href="#features">기능</a>
+        <a href="#pricing">요금</a>
+        <a href="#faq">자주 묻는 질문</a>
+      </div>
+      <div>
+        <h4>약관·정책</h4>
+        <button class="footer-link" type="button" data-legal="terms">이용약관</button>
+        <button class="footer-link" type="button" data-legal="privacy">개인정보처리방침</button>
+        <button class="footer-link" type="button" data-legal="refund">환불규정</button>
+      </div>
+      <div>
+        <h4>문의</h4>
+        <a id="footerEmail" href="#">help@ledgersnap.kr</a>
+        <span class="footer-muted">평일 10:00–18:00</span>
+      </div>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p id="bizInfo">사업자 정보를 불러오는 중입니다.</p>
+    <p class="copyright">© <span id="year">2026</span> 장부뚝딱. All rights reserved. · 이 도구는 세무 대리·신고를 제공하지 않습니다.</p>
+  </div>
+</footer>
+
+<!-- ================= PRO MODAL ================= -->
+<div class="modal" id="proModal" hidden>
+  <div class="modal-backdrop" data-close="pro"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+    <button class="modal-close" type="button" aria-label="닫기" data-close="pro">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <div class="modal-head">
+      <span class="modal-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>PRO PASS</span>
+      <h3 id="proTitle">장부뚝딱 Pro 패스</h3>
+      <p class="modal-price"><strong id="proPrice">4,900원</strong><span id="proPriceNote">1회 결제 · 평생 사용</span></p>
+    </div>
+    <ul class="modal-list">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>건수 제한 없이 전체 내보내기</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>세무용 엑셀 3시트 (통합·카테고리·월별)</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>여러 파일 합산 · 중복 확인</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>이후 업데이트 포함</li>
+    </ul>
+    <a class="btn btn-primary btn-block" id="btnBuy" href="#" target="_blank" rel="noopener">결제하고 라이선스 받기</a>
+    <p class="modal-pay-note" id="payNote">결제 페이지에서 결제를 마치면 라이선스 키가 발급됩니다.</p>
+
+    <div class="modal-divider"><span>이미 결제하셨나요?</span></div>
+
+    <form class="license-form" id="licenseForm" autocomplete="off">
+      <label for="licenseInput">라이선스 키</label>
+      <div class="license-row">
+        <input type="text" id="licenseInput" placeholder="LSNP-XXXX-XXXX-XXXX" spellcheck="false" autocomplete="off">
+        <button class="btn btn-dark" type="submit" id="btnActivate">등록</button>
+      </div>
+      <p class="license-msg" id="licenseMsg" role="status"></p>
+    </form>
+    <p class="modal-small">라이선스는 이 브라우저에 저장됩니다. 키 1개 = 1인 사용. 결제·환불 문의: <span id="proEmail">help@ledgersnap.kr</span></p>
+  </div>
+</div>
+
+<!-- ================= LEGAL MODAL ================= -->
+<div class="modal" id="legalModal" hidden>
+  <div class="modal-backdrop" data-close="legal"></div>
+  <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <button class="modal-close" type="button" aria-label="닫기" data-close="legal">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+    </button>
+    <h3 id="legalTitle" class="legal-title">이용약관</h3>
+    <div class="legal-body" id="legalBody"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="libs/xlsx.full.min.js"></script>
+<script>window.XLSX_READ = window.XLSX;</script>
+<script src="libs/xlsx-style.bundle.js"></script>
+<script>window.XLSX_WRITE = window.XLSX;</script>
+<script src="libs/pdf.min.js"></script>
+<script>window.pdfjsLib.GlobalWorkerOptions.workerSrc = "libs/pdf.worker.min.js";</script>
+<script src="parse.js"></script>
+<script src="classify.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
