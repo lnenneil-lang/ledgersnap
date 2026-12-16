@@ -53,6 +53,14 @@
     });
   }
 
+  /* GA4 이벤트 — 측정 스크립트가 없거나 차단된 환경에서도 앱에 오류를 내지 않는다.
+     개인정보 보호를 위해 건수·방식 같은 집계 값만 보내고 가맹점·금액·파일명은 보내지 않는다. */
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) { /* 분석 전송 실패는 무시 */ }
+  }
+
   /* 토스트 — action을 넘기면 실행 버튼이 달린 토스트가 된다. */
   function toast(msg, kind, action) {
     var wrap = $("#toasts");
@@ -283,6 +291,7 @@
   function handleFiles(fileList) {
     var files = Array.prototype.slice.call(fileList || []);
     if (!files.length) return;
+    var before = state.files.length;
     state.busy++;
     setBusy(true);
     var chain = Promise.resolve();
@@ -301,6 +310,8 @@
       state.busy--;
       setBusy(false);
       finishImport(files.length);
+      var added = state.files.length - before;
+      if (added > 0) track("tax_file_upload", { method: "file", file_count: added, tx_count: state.txs.length });
     });
   }
 
@@ -942,6 +953,9 @@
         addParsed(parsed, "붙여넣은 텍스트");
         finishImport(1);
         pastePanel.hidden = true;
+        if (parsed.rows && parsed.rows.length) {
+          track("tax_file_upload", { method: "paste", file_count: 1, tx_count: state.txs.length });
+        }
       } catch (err) {
         toast(err.message || "표를 읽지 못했습니다.", "err");
       }
@@ -1096,8 +1110,10 @@
     /* 내보내기 */
     $("#btnCsv").addEventListener("click", exportCSV);
     $("#btnXlsx").addEventListener("click", function () { exportXLSX(); });
-    $("#btnUnlock").addEventListener("click", openPro);
-    $("#btnPricingBuy").addEventListener("click", openPro);
+    $("#btnUnlock").addEventListener("click", function () { openPro("unlock"); });
+    $("#btnPricingBuy").addEventListener("click", function () { openPro("pricing"); });
+    var buyBtn = $("#btnBuy");
+    if (buyBtn) buyBtn.addEventListener("click", function () { track("tax_pro_checkout_click", { provider: CFG.paymentProvider || "" }); });
     $("#btnReset").addEventListener("click", function () {
       if (state.files.length && !window.confirm("올린 내역서를 모두 지울까요? 저장된 내용은 없습니다. (가맹점 규칙은 남습니다)")) return;
       resetAll();
@@ -1143,6 +1159,7 @@
         setTimeout(function () { closeModal("pro"); }, 650);
         renderAll();
         toast("Pro 잠금이 해제되었습니다.");
+        track("tax_license_activate", {});
       } else {
         msg.className = "license-msg err";
         msg.textContent = "키를 확인해 주세요. 결제 후 받은 라이선스 키를 그대로 입력하세요.";
@@ -1178,6 +1195,7 @@
     var rows = exportableRows();
     if (!rows.length) { toast("내보낼 거래가 없습니다.", "err"); return; }
     X.downloadCSV(rows, meta());
+    track("tax_export_csv", { row_count: rows.length, pro: !!state.pro, limited: !state.pro && list.length > FREE });
     if (!state.pro && list.length > FREE) {
       toast(FREE + "건만 내려받았습니다. 전체 " + list.length + "건은 Pro 패스가 필요합니다.");
     } else {
@@ -1189,11 +1207,12 @@
     var list = filtered();
     if (!list.length) { toast("내보낼 거래가 없습니다.", "err"); return; }
     if (!state.pro && list.length > FREE) {
-      openPro();
+      openPro("export_xlsx");
       return;
     }
     try {
       X.downloadXlsx(list, meta());
+      track("tax_export_xlsx", { row_count: list.length, pro: !!state.pro });
       toast(list.length + "건 · 3시트 엑셀을 내려받았습니다.");
     } catch (err) {
       console.error(err);
@@ -1209,6 +1228,7 @@
       { name: "신한카드_이용내역_2026-11.csv", url: "samples/신한카드_이용내역_2026-11.csv" },
       { name: "카카오뱅크_거래내역_2026-12.xlsx", url: "samples/카카오뱅크_거래내역_2026-12.xlsx" }
     ];
+    var before = state.files.length;
     setBusy(true);
     var chain = Promise.resolve();
     files.forEach(function (f) {
@@ -1226,6 +1246,8 @@
     chain.then(function () {
       setBusy(false);
       finishImport(files.length);
+      var added = state.files.length - before;
+      if (added > 0) track("tax_sample_load", { file_count: added, tx_count: state.txs.length });
     });
   }
 
@@ -1248,8 +1270,9 @@
      모달
      ====================================================================== */
   var lastFocus = null;
-  function openPro() {
+  function openPro(source) {
     lastFocus = document.activeElement;
+    track("tax_pro_click", { source: typeof source === "string" ? source : "unknown" });
     var modal = $("#proModal");
     modal.hidden = false;
     $("#proPrice").textContent = PAY.label;
@@ -1305,9 +1328,9 @@
         "<p class='muted'>최종 업데이트: 2026년 12월</p>" +
         "<h4>1. 수집하지 않는 정보</h4><p>서비스는 <strong>이용자가 올린 카드·은행 내역 파일과 그 내용을 수집·전송·보관하지 않습니다.</strong> 파일은 이용자의 브라우저 메모리에서만 처리되며, 탭을 닫으면 즉시 사라집니다. 서비스에는 파일을 외부로 보내는 기능이 없습니다.</p>" +
         "<h4>2. 브라우저에 남는 정보</h4><ul><li>라이선스 키: 이용자의 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.</li><li>가맹점 규칙: 이용자가 저장을 누른 가맹점·카테고리·경비구분이 브라우저(localStorage)에만 저장됩니다. 서버로 전송되지 않으며, 앱의 ‘가맹점 규칙’ 창에서 언제든 지울 수 있습니다.</li></ul>" +
-        "<h4>3. 수집하는 정보</h4><ul><li>결제 시: 결제대행사가 처리하는 결제 정보와 라이선스 발급을 위한 이메일 주소</li></ul>" +
+        "<h4>3. 수집하는 정보</h4><ul><li>결제 시: 결제대행사가 처리하는 결제 정보와 라이선스 발급을 위한 이메일 주소</li><li>이용 통계: Google Analytics 4를 통해 방문·페이지 이용과 주요 기능 사용(샘플 불러오기, 파일 올리기, 내보내기 등)의 횟수, 기기·브라우저 정보가 집계됩니다. 이때 카드·은행 내역 파일의 내용이나 가맹점·금액은 전송되지 않습니다. Google Analytics는 쿠키를 사용하며, 브라우저의 쿠키·추적 차단 설정으로 수집을 거부할 수 있습니다.</li></ul>" +
         "<h4>4. 보관 및 파기</h4><p>결제·라이선스 관련 기록은 전자상거래법 등 관계 법령이 정한 기간 동안 보관 후 파기합니다. 브라우저에 저장된 라이선스·규칙은 이용자가 직접 삭제할 수 있습니다.</p>" +
-        "<h4>5. 제3자 제공</h4><p>결제 처리를 위해 결제대행사(예: 래피드, Polar.sh)에 결제 정보가 제공될 수 있으며, 그 범위는 결제 처리에 필요한 최소한입니다. 내역 파일은 어떤 경우에도 제공되지 않습니다.</p>" +
+        "<h4>5. 제3자 제공</h4><p>결제 처리를 위해 결제대행사(예: 래피드, Polar.sh)에 결제 정보가 제공될 수 있으며, 그 범위는 결제 처리에 필요한 최소한입니다. 이용 통계 분석을 위해 Google LLC(Google Analytics)에 방문·이용 기록이 전송됩니다. 내역 파일은 어떤 경우에도 제공되지 않습니다.</p>"  +
         "<h4>6. 문의처</h4><p>개인정보 관련 문의: <span class='muted'>문의 이메일은 하단 사업자 정보를 참고하세요.</span></p>"
     },
     refund: {
@@ -1389,6 +1412,7 @@
     byMonth: byMonth,
     ruleKey: ruleKey,
     saveRule: rememberRule,
-    reset: resetAll
+    reset: resetAll,
+    track: track
   };
 })();
