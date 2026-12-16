@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /tests/
+Sitemap: https://tax.prompta.co.kr/sitemap.xml
